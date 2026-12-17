@@ -1,0 +1,30 @@
+{
+	"_comment": "Operations exposed as Falcon Fusion SOAR actions. operationId must exist in the vendor spec. name becomes the action name and, with spaces as underscores, part of the workflow data path.",
+	"actions": [
+		{"group": "Configuration", "operationId": "AdvancedConfigSettingsService_Get", "name": "Delinea List Advanced Settings", "description": "List advanced configuration settings"},
+		{"group": "Configuration", "operationId": "AdvancedConfigSettingsService_Post", "name": "Delinea Create Advanced Setting", "description": "Create an advanced configuration setting"},
+		{"group": "Configuration", "operationId": "AdvancedConfigSettingsService_Put", "name": "Delinea Update Advanced Setting", "description": "Update an advanced configuration setting"},
+		{"group": "Configuration", "operationId": "AdvancedConfigSettingsService_Delete", "name": "Delinea Delete Advanced Setting", "description": "Delete an advanced configuration setting"},
+		{"group": "Users", "operationId": "UsersService_SearchUsers", "name": "Delinea List Users", "description": "Search Secret Server users"},
+		{"group": "Users", "operationId": "UsersService_Get", "name": "Delinea Get User", "description": "Get a Secret Server user by ID"},
+		{"group": "Users", "operationId": "UsersService_CreateUser", "name": "Delinea Create User", "description": "Create a Secret Server user"},
+		{"group": "Users", "operationId": "UsersService_UpdateUser", "name": "Delinea Update User", "description": "Update a Secret Server user"},
+		{"group": "Users", "operationId": "UsersService_Delete", "name": "Delinea Delete User", "description": "Delete a Secret Server user"},
+		{"group": "Application accounts", "operationId": "ApplicationAccountsService_LookupAccount", "name": "Delinea Lookup Application Accounts", "description": "Look up application accounts"},
+		{"group": "App clients", "operationId": "SdkClientAccountsService_SearchClientAccounts", "name": "Delinea List App Clients", "description": "Search SDK client accounts"},
+		{"group": "App clients", "operationId": "SdkClientAccountsService_Get", "name": "Delinea Get App Client", "description": "Get an SDK client account by ID"},
+		{"group": "App clients", "operationId": "SdkClientAccountsService_CreateClientAccount", "name": "Delinea Create App Client", "description": "Create an SDK client account"},
+		{"group": "App clients", "operationId": "SdkClientAccountsService_Revoke", "name": "Delinea Revoke App Client", "description": "Revoke an SDK client account"},
+		{"group": "Folders", "operationId": "FoldersService_Search", "name": "Delinea List Folders", "description": "Search secret folders"},
+		{"group": "Folders", "operationId": "FoldersService_Lookup", "name": "Delinea Lookup Folders", "description": "Look up secret folders by name"},
+		{"group": "Folders", "operationId": "FoldersService_Get", "name": "Delinea Get Folder", "description": "Get a secret folder by ID"},
+		{"group": "Folders", "operationId": "FoldersService_Create", "name": "Delinea Create Folder", "description": "Create a secret folder"},
+		{"group": "Folders", "operationId": "FoldersService_Update", "name": "Delinea Update Folder", "description": "Update a secret folder"},
+		{"group": "Folders", "operationId": "FoldersService_Delete", "name": "Delinea Delete Folder", "description": "Delete a secret folder"},
+		{"group": "Secrets", "operationId": "SecretsService_SearchSecretLookup", "name": "Delinea Lookup Secrets", "description": "Look up secrets by name, IDs and names only"},
+		{"group": "Secrets", "operationId": "SecretsService_SearchV2", "name": "Delinea Search Secrets", "description": "Search secrets with details"},
+		{"group": "Directory sync", "operationId": "ActiveDirectoryService_Synchronize", "name": "Delinea Sync AD Groups And Users", "description": "Synchronize Active Directory groups and users"},
+		{"group": "Directory sync", "operationId": "DirectoryServicesService_SynchronizeNow", "name": "Delinea Sync Directory Services Now", "description": "Synchronize all directory services now"},
+		{"group": "Directory sync", "operationId": "DirectoryServicesService_GetSynchronizationStatus", "name": "Delinea Directory Sync Status", "description": "Get directory services sync status"}
+	]
+}

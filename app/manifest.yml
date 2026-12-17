@@ -1,0 +1,74 @@
+name: Delinea Platform Secret Server
+description: Secret Server actions for Falcon Fusion SOAR, signed in through the Delinea Platform with OAuth2 client credentials
+logo: ""
+vendor: ""
+vendor_products: []
+use_case: ""
+manifest_version: "2023-05-09"
+ignored:
+    - .+/node_modules$
+    - .+/node_modules/.+
+    - .+/venv$
+    - .+/venv/.+
+ui:
+    homepage: pages.delinea_console
+    extensions: []
+    pages:
+        delinea_console:
+            id: ""
+            name: Delinea Console
+            description: Connection check and secret and folder name lookups
+            path: ui/pages/delinea-console/src
+            entrypoint: ui/pages/delinea-console/src/index.html
+            content_security_policy:
+                connect-src: []
+                style-src: []
+                style-src-elem: []
+                script-src: []
+                form-action: []
+                img-src: []
+                media-src: []
+                object-src: []
+            permissions: []
+    dashboards: {}
+    navigation:
+        links:
+            - path: /
+              name: Delinea Console
+              permissions: []
+              ref: pages.delinea_console
+api_integrations:
+    - id: ""
+      name: Delinea Secret Server
+      description: Secret Server via Delinea Platform OAuth2
+      path: api-integrations/Delinea_Secret_Server.json
+rtr_scripts: []
+collections: []
+auth:
+    scopes:
+        - api-integrations:read
+    permissions: {}
+    roles: []
+functions: []
+workflows:
+    - id: ""
+      name: Delinea Connection Check
+      path: workflows/Delinea_Connection_Check.yml
+      permissions: []
+    - id: ""
+      name: Delinea Lookup Secrets
+      path: workflows/Delinea_Lookup_Secrets.yml
+      permissions: []
+    - id: ""
+      name: Delinea Create Folder
+      path: workflows/Delinea_Create_Folder.yml
+      permissions: []
+parsers: []
+logscale:
+    saved_searches: []
+lookup_files: []
+docs:
+    id: ""
+    path: app_docs
+    entrypoint: README.md
+    links: []

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.bak
+*.tmp
+.venv/
+.env
+logs/
+spec/variants/local/
+ui-build/node_modules/

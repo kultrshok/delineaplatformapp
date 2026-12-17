@@ -1,0 +1,2 @@
+# Standard library only: nothing to install. Kept so Setup.cmd and the work rules have one place to look.
+# If a package is ever added, pin it with --hash=sha256:... for every package, transitive ones included.

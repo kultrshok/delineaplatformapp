@@ -1,0 +1,1615 @@
+{
+ "openapi": "3.0.0",
+ "info": {
+  "title": "Delinea Secret Server via Delinea Platform (Phase 0 spike)",
+  "description": "Secret Server through the Delinea Platform, signed in with OAuth2 client credentials.\n\nBefore installing:\n1. In the Delinea Platform, create a role with the permissions the actions need, a group holding that role, and a service user in the group. The service user's name is the client ID and its password is the client secret.\n2. In Secret Server, give that user the roles and folder permissions for the actions you will use.\n3. Find the vault host under Platform Settings > Secret Server Connection (or GET /vaultbroker/api/vaults on the Platform).\n\nInstall form:\n- platformHost: the Platform tenant host, for example example.delinea.app (no https://).\n- vaultHost: the Secret Server vault host, for example example.secretservercloud.com (no https://).\n- Client ID and client secret: the service user's name and password.\n\nThe token is requested from the Platform with grant_type=client_credentials and scope=xpmheadless, and sent as a Bearer token to the vault.",
+  "contact": {
+   "name": "Support",
+   "url": "https://delinea.com"
+  },
+  "version": "11.7.2"
+ },
+ "paths": {
+  "/v1/folders/lookup": {
+   "get": {
+    "tags": [
+     "Folders"
+    ],
+    "summary": "Lookup Folders",
+    "description": "Search, filter, sort, and page secret folders, returning only folder ID and name",
+    "operationId": "FoldersService_Lookup",
+    "parameters": [
+     {
+      "name": "filter.folderTypeId",
+      "in": "query",
+      "description": "The icon to display for the folder. Depricated in latest UI. Use 1 when setting this value.",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     },
+     {
+      "name": "filter.limitToDirectDescendents",
+      "in": "query",
+      "description": "When true and ParentFolderId is not null only return immediate child folders",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "filter.onlyIncludeRootFolders",
+      "in": "query",
+      "description": "When true only root folders will be returned and ParentFolderId will be ignored",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "filter.parentFolderId",
+      "in": "query",
+      "description": "Return folders that are descendants of this folder.",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     },
+     {
+      "name": "filter.permissionRequired",
+      "in": "query",
+      "description": "Specify whether to filter by Owner, Edit, AddSecret, View folder permission. Default is View.",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter.searchText",
+      "in": "query",
+      "description": "Search term to match against folder names. Search returns any folder where the search term is contained in the folder name.",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "skip",
+      "in": "query",
+      "description": "Number of records to skip before taking results",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     },
+     {
+      "name": "sortBy[0].direction",
+      "in": "query",
+      "description": "Sort direction",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sortBy[0].name",
+      "in": "query",
+      "description": "Sort field name",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sortBy[0].priority",
+      "in": "query",
+      "description": "Priority index. Sorts with lower values are executed earlier",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     },
+     {
+      "name": "take",
+      "in": "query",
+      "description": "Maximum number of records to include in results",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Folder search result object",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PagingOfFolderLookup"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BadRequestResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Authentication failed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthenticationFailedResponse"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Internal server error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InternalServerErrorResponse"
+        }
+       }
+      }
+     }
+    },
+    "deprecated": false,
+    "x-cs-operation-config": {
+     "workflow": {
+      "name": "Delinea Lookup Folders",
+      "description": "Look up secret folders by name",
+      "expose_to_workflow": true,
+      "system": false
+     }
+    }
+   }
+  },
+  "/v1/secrets/lookup": {
+   "get": {
+    "tags": [
+     "Secrets"
+    ],
+    "summary": "Lookup Secrets with Search",
+    "description": "Search, filter, sort, and page secrets, returning only secret ID and name",
+    "operationId": "SecretsService_SearchSecretLookup",
+    "parameters": [
+     {
+      "name": "filter.allowDoubleLocks",
+      "in": "query",
+      "description": "Whether to allow DoubleLocks as part of the search. True by default.",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "filter.doNotCalculateTotal",
+      "in": "query",
+      "description": "Whether to return the total number of secrets matching the filters. False by default. If false, the total can be retrieved separately by calling /v1/secrets/search-total with the same arguments used in the search.",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "filter.doubleLockId",
+      "in": "query",
+      "description": "Only include Secrets with this DoubleLock ID assigned in the search results.",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     },
+     {
+      "name": "filter.extendedFields",
+      "in": "query",
+      "description": "An array of names of Secret Template fields to return.  Only exposed fields can be returned.",
+      "required": false,
+      "explode": true,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     {
+      "name": "filter.extendedTypeId",
+      "in": "query",
+      "description": "If not null, return only secrets matching the specified extended mapping type as defined on the secret’s template.",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     },
+     {
+      "name": "filter.folderId",
+      "in": "query",
+      "description": "If not null, returns only secrets within the specified folder.",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     },
+     {
+      "name": "filter.heartbeatStatus",
+      "in": "query",
+      "description": "If not null, returns only secrets with a certain heartbeat status.",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter.includeActive",
+      "in": "query",
+      "description": "Whether to include active secrets in results (when excluded equals true).",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "filter.includeInactive",
+      "in": "query",
+      "description": "Whether to include inactive secrets in results.",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "filter.includeRestricted",
+      "in": "query",
+      "description": "Whether to include restricted secrets in results. Restricted secrets are secrets that are DoubleLocked, require approval, or require a comment to view.",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "filter.includeSubFolders",
+      "in": "query",
+      "description": "Whether to include secrets in subfolders of the specified folder.",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "filter.isExactMatch",
+      "in": "query",
+      "description": "Whether to do an exact match of the search text or a partial match. If an exact match, the entire secret name, field value, or list option in a list field must match the search text.",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "filter.onlyRPCEnabled",
+      "in": "query",
+      "description": "Whether to only include secrets whose template has Remote Password Changing enabled.",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "filter.onlySecretsCheckedOutByUser",
+      "in": "query",
+      "description": "Whether to only return secrets that are or are not checked out by the querying user. If null, returns secrets regardless of whether they are checked out.",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "filter.onlySharedWithMe",
+      "in": "query",
+      "description": "When true only Secrets where you are not the owner and the Secret was shared explicitly with your user id will be returned.",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "filter.passwordTypeIds",
+      "in": "query",
+      "description": "If not null, returns only secrets matching the specified password types.",
+      "required": false,
+      "explode": true,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      }
+     },
+     {
+      "name": "filter.permissionRequired",
+      "in": "query",
+      "description": "Specify whether to filter by List, View, Edit, or Owner permission. Default is List.",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter.scope",
+      "in": "query",
+      "description": "Specify whether to search All, Recent, or Favorites",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter.searchField",
+      "in": "query",
+      "description": "If set, restricts the search to only match secrets where the value of the field specified by name contains the search text.",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter.searchFieldSlug",
+      "in": "query",
+      "description": "If set, restricts the search to only match secrets where the value of the field specified by the slug name contains the search text. This will override SearchField.",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter.searchText",
+      "in": "query",
+      "description": "The text to match in the secret name, field value, or list field contents.",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter.secretTemplateId",
+      "in": "query",
+      "description": "If not null, returns only secrets matching the specified template.",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     },
+     {
+      "name": "filter.siteId",
+      "in": "query",
+      "description": "If not null, returns only secrets within a the specified site.",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     },
+     {
+      "name": "skip",
+      "in": "query",
+      "description": "Number of records to skip before taking results",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     },
+     {
+      "name": "sortBy[0].direction",
+      "in": "query",
+      "description": "Sort direction",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sortBy[0].name",
+      "in": "query",
+      "description": "Sort field name",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sortBy[0].priority",
+      "in": "query",
+      "description": "Priority index. Sorts with lower values are executed earlier",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     },
+     {
+      "name": "take",
+      "in": "query",
+      "description": "Maximum number of records to include in results",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Secret search result object",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PagingOfSecretLookup"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BadRequestResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Authentication failed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthenticationFailedResponse"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Internal server error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InternalServerErrorResponse"
+        }
+       }
+      }
+     }
+    },
+    "deprecated": false,
+    "x-cs-operation-config": {
+     "workflow": {
+      "name": "Delinea Lookup Secrets",
+      "description": "Look up secrets by name, IDs and names only",
+      "expose_to_workflow": true,
+      "system": false
+     }
+    }
+   }
+  },
+  "/v1/users": {
+   "get": {
+    "tags": [
+     "Users"
+    ],
+    "summary": "Search Users",
+    "description": "Search, filter, sort, and page users",
+    "operationId": "UsersService_SearchUsers",
+    "parameters": [
+     {
+      "name": "filter.domainId",
+      "in": "query",
+      "description": "If not null, filters users by Active Directory domain.",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     },
+     {
+      "name": "filter.excludeInboxRuleIdSubscribers",
+      "in": "query",
+      "description": "When set all subscribers not subscribed directly to this inbox notification rule will be excluded.",
+      "required": false,
+      "x-nullable": true,
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     },
+     {
+      "name": "filter.includeInactive",
+      "in": "query",
+      "description": "Whether to include inactive users in the results.",
+      "required": false,
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "name": "filter.searchFields",
+      "in": "query",
+      "description": "User fields to search.",
+      "required": false,
+      "explode": true,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     {
+      "name": "filter.searchText",
+      "in": "query",
+      "description": "The text to match in the username, display name, or email address.",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "filter.userIds",
+      "in": "query",
+      "description": "User Ids to search.",
+      "required": false,
+      "explode": true,
+      "schema": {
+       "type": "array",
+       "items": {
+        "type": "integer"
+       }
+      }
+     },
+     {
+      "name": "skip",
+      "in": "query",
+      "description": "Number of records to skip before taking results",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     },
+     {
+      "name": "sortBy[0].direction",
+      "in": "query",
+      "description": "Sort direction",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sortBy[0].name",
+      "in": "query",
+      "description": "Sort field name",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "sortBy[0].priority",
+      "in": "query",
+      "description": "Priority index. Sorts with lower values are executed earlier",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     },
+     {
+      "name": "take",
+      "in": "query",
+      "description": "Maximum number of records to include in results",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "format": "int32"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "User search result object",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PagingOfUserSummary"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BadRequestResponse"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Authentication failed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AuthenticationFailedResponse"
+        }
+       }
+      }
+     },
+     "500": {
+      "description": "Internal server error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InternalServerErrorResponse"
+        }
+       }
+      }
+     }
+    },
+    "deprecated": false,
+    "x-cs-operation-config": {
+     "workflow": {
+      "name": "Delinea List Users",
+      "description": "Search Secret Server users",
+      "expose_to_workflow": true,
+      "system": false
+     }
+    }
+   }
+  }
+ },
+ "security": [
+  {
+   "delineaPlatform": [
+    "xpmheadless"
+   ]
+  }
+ ],
+ "tags": [
+  {
+   "name": "Activations",
+   "description": "Activate Licenses"
+  },
+  {
+   "name": "ActiveDirectory",
+   "description": "View and maintain Active Directory"
+  },
+  {
+   "name": "AdvancedConfigSettings",
+   "description": "AdvancedConfigSettingsController"
+  },
+  {
+   "name": "ApiToken",
+   "description": "API Token Generation"
+  },
+  {
+   "name": "AppClients",
+   "description": "View and maintain app clients"
+  },
+  {
+   "name": "ApplicationAccounts",
+   "description": "View and maintain users"
+  },
+  {
+   "name": "ApplicationRequest",
+   "description": "ApplicationRequestController"
+  },
+  {
+   "name": "AppState",
+   "description": "AppStateController"
+  },
+  {
+   "name": "BulkOperations",
+   "description": "View Bulk Operations"
+  },
+  {
+   "name": "BulkSecretOperations",
+   "description": "Create Bulk Secret Operations"
+  },
+  {
+   "name": "BulkUserOperations",
+   "description": "Create Bulk User Operations"
+  },
+  {
+   "name": "Bundle",
+   "description": "Export and Import Bundles"
+  },
+  {
+   "name": "CategorizedLists",
+   "description": "View and maintain lists of options"
+  },
+  {
+   "name": "CharacterSets",
+   "description": "Character Sets used in password requirements"
+  },
+  {
+   "name": "CloudDiagnostics",
+   "description": "View cloud diagnostics information"
+  },
+  {
+   "name": "Configuration",
+   "description": "Secret Server Configuration"
+  },
+  {
+   "name": "ConnectionManagerSettings",
+   "description": "ConnectionManagerSettingsController"
+  },
+  {
+   "name": "DependencyChanger",
+   "description": "DependencyChangerController"
+  },
+  {
+   "name": "DevOpsSecretsVaultSync",
+   "description": "Manage secrets that are synced to DSV Tenants."
+  },
+  {
+   "name": "DevOpsSecretsVaultTenant",
+   "description": "Manage the tenants SS can communicate with in DevOps Secrets Vault."
+  },
+  {
+   "name": "Diagnostics",
+   "description": "View diagnostics information"
+  },
+  {
+   "name": "DiagnosticsV2",
+   "description": "View diagnostics information"
+  },
+  {
+   "name": "DirectoryServices",
+   "description": "View and maintain Directory Services integrations"
+  },
+  {
+   "name": "DisasterRecovery",
+   "description": "Disaster Recovery"
+  },
+  {
+   "name": "Discovery",
+   "description": "DiscoveryController"
+  },
+  {
+   "name": "DistributedEngine",
+   "description": "View and maintain Distributed Engine integrations"
+  },
+  {
+   "name": "DomainNameIndex",
+   "description": "DomainNameIndexController"
+  },
+  {
+   "name": "DualControls",
+   "description": "View and maintain dual controls"
+  },
+  {
+   "name": "Enterprise",
+   "description": "View enterprise related data"
+  },
+  {
+   "name": "EventPipeline",
+   "description": "EventPipelineController"
+  },
+  {
+   "name": "EventPipelineAudit",
+   "description": "EventPipelineAuditController"
+  },
+  {
+   "name": "EventPipelinePolicy",
+   "description": "EventPipelinePolicyController"
+  },
+  {
+   "name": "EventPipelineSettings",
+   "description": "EventPipelineSettingsController"
+  },
+  {
+   "name": "EventPipelineTrigger",
+   "description": "EventPipelineTriggerController"
+  },
+  {
+   "name": "EventSubscriptions",
+   "description": "EventSubscriptionsController"
+  },
+  {
+   "name": "ExtendedFields",
+   "description": "Extended Fields provider"
+  },
+  {
+   "name": "FeatureFlag",
+   "description": "FeatureFlagController"
+  },
+  {
+   "name": "FolderPermissions",
+   "description": "View and maintain secret folder permissions"
+  },
+  {
+   "name": "Folders",
+   "description": "View and maintain secret folders"
+  },
+  {
+   "name": "Groups",
+   "description": "View and maintain user security groups"
+  },
+  {
+   "name": "HealthCheck",
+   "description": "HealthCheckController"
+  },
+  {
+   "name": "HsmConfiguration",
+   "description": "Secret Server HSM Configuration"
+  },
+  {
+   "name": "Inbox",
+   "description": "InboxController"
+  },
+  {
+   "name": "InboxRules",
+   "description": "InboxRulesController"
+  },
+  {
+   "name": "Install",
+   "description": "InstallController"
+  },
+  {
+   "name": "IpAddressRestrictions",
+   "description": "View and maintain IP Address restrictions"
+  },
+  {
+   "name": "JumpboxRoute",
+   "description": "JumpboxRouteController"
+  },
+  {
+   "name": "KeyManagement",
+   "description": "View and configure Key Management settings"
+  },
+  {
+   "name": "LauncherAgents",
+   "description": "Manage Launcher Agents and Launcher Agent Collections for Advanced Session Recording"
+  },
+  {
+   "name": "Launchers",
+   "description": "View available application launchers"
+  },
+  {
+   "name": "License",
+   "description": "LicenseController"
+  },
+  {
+   "name": "Metadata",
+   "description": "MetadataController"
+  },
+  {
+   "name": "Mobile",
+   "description": "MobileController"
+  },
+  {
+   "name": "OAuthExpiration",
+   "description": "Expire the current user session"
+  },
+  {
+   "name": "OneTimePasswordCode",
+   "description": "View and maintain one time passwords"
+  },
+  {
+   "name": "PasswordRequirements",
+   "description": "Password Requirements"
+  },
+  {
+   "name": "PbaConfiguration",
+   "description": "View and configure Privilege Behavior Analytics"
+  },
+  {
+   "name": "Platform",
+   "description": "View and maintain Platform integration"
+  },
+  {
+   "name": "Proxy",
+   "description": "Retrieve and update SSH and RDP proxy configurations"
+  },
+  {
+   "name": "RemotePasswordChanging",
+   "description": "View Password Changing Settings "
+  },
+  {
+   "name": "Reports",
+   "description": "View and maintain Reports"
+  },
+  {
+   "name": "RestApiDocs",
+   "description": "REST API Doc Services"
+  },
+  {
+   "name": "RoleAudit",
+   "description": "View User Role Audits"
+  },
+  {
+   "name": "RolePermissions",
+   "description": "RolePermissionsController"
+  },
+  {
+   "name": "Roles",
+   "description": "View and maintain User Roles"
+  },
+  {
+   "name": "Schedule",
+   "description": "ScheduleController"
+  },
+  {
+   "name": "Script",
+   "description": "View Scripts"
+  },
+  {
+   "name": "SdkClientAccounts",
+   "description": "View and maintain SDK Client Accounts"
+  },
+  {
+   "name": "SdkClientAudits",
+   "description": "View SDK Client Audits"
+  },
+  {
+   "name": "SdkClientRules",
+   "description": "View and maintain SDK Client Rules"
+  },
+  {
+   "name": "SecretAccessRequests",
+   "description": "SecretAccessRequestsController"
+  },
+  {
+   "name": "SecretDependencies",
+   "description": "View and maintain Secret Dependencies"
+  },
+  {
+   "name": "SecretEraseRequests",
+   "description": "SecretEraseRequestsController"
+  },
+  {
+   "name": "SecretExtensions",
+   "description": "Specialized calls for Thycotic Secret Server Extensions. \r\n                   Thycotic may change the functionality or signatures under the secret-extensions route.\r\n                   Use at your own risk."
+  },
+  {
+   "name": "SecretHealth",
+   "description": "SecretHealthController"
+  },
+  {
+   "name": "SecretHooks",
+   "description": "View and maintain Secret hooks"
+  },
+  {
+   "name": "SecretPermissions",
+   "description": "View and maintain secret permissions"
+  },
+  {
+   "name": "SecretPolicy",
+   "description": "Retrieve and update Secret Policies"
+  },
+  {
+   "name": "Secrets",
+   "description": "View and maintain Secrets"
+  },
+  {
+   "name": "SecretServerSettings",
+   "description": "Secret Server Settings"
+  },
+  {
+   "name": "SecretSessions",
+   "description": "View recorded sessions"
+  },
+  {
+   "name": "SecretTemplatePermissions",
+   "description": "Secret Template Permissions"
+  },
+  {
+   "name": "SecretTemplates",
+   "description": "View secret templates"
+  },
+  {
+   "name": "SecurityAuditLogs",
+   "description": "View Security Audit Logs"
+  },
+  {
+   "name": "ServerNodes",
+   "description": "View nodes and update roles or readonly mode"
+  },
+  {
+   "name": "Sites",
+   "description": "SitesController"
+  },
+  {
+   "name": "Slack",
+   "description": "SlackController"
+  },
+  {
+   "name": "SshCipherSuite",
+   "description": "SshCipherSuiteController"
+  },
+  {
+   "name": "SshCommand",
+   "description": "View and maintain SSH Commands"
+  },
+  {
+   "name": "SshCommandBlocklist",
+   "description": "View and maintain SSH Command Blocklists"
+  },
+  {
+   "name": "SshCommandMenu",
+   "description": "View and maintain SSH Command Menus"
+  },
+  {
+   "name": "Subscriptions",
+   "description": "SubscriptionsController"
+  },
+  {
+   "name": "Teams",
+   "description": "View and maintain user security teams"
+  },
+  {
+   "name": "TicketSystems",
+   "description": "TicketSystemsController"
+  },
+  {
+   "name": "Users",
+   "description": "View and maintain users"
+  },
+  {
+   "name": "Version",
+   "description": "Secret Server Version"
+  },
+  {
+   "name": "WorkflowInstances",
+   "description": "View and maintain Workflow Instances"
+  },
+  {
+   "name": "WorkflowStepTemplates",
+   "description": "View and maintain Workflow Template Steps"
+  },
+  {
+   "name": "WorkflowTemplates",
+   "description": "View and maintain Workflow Templates"
+  }
+ ],
+ "servers": [
+  {
+   "url": "{vaultHost}/api",
+   "variables": {
+    "vaultHost": {
+     "description": "Secret Server vault host, for example example.secretservercloud.com. No https://."
+    },
+    "platformHost": {
+     "description": "Delinea Platform tenant host, for example example.delinea.app. No https://."
+    }
+   }
+  }
+ ],
+ "components": {
+  "responses": {},
+  "requestBodies": {},
+  "securitySchemes": {
+   "delineaPlatform": {
+    "type": "oauth2",
+    "description": "Delinea Platform service user, OAuth2 client credentials, scope xpmheadless.",
+    "flows": {
+     "clientCredentials": {
+      "tokenUrl": "{platformHost}/identity/api/oauth2/token/xpmplatform",
+      "scopes": {
+       "xpmheadless": "Delinea Platform headless API access"
+      }
+     }
+    },
+    "x-cs-client-id-label": "Client ID (service user name)",
+    "x-cs-client-secret-label": "Client secret (service user password)"
+   }
+  },
+  "schemas": {
+   "AuthenticationFailedResponse": {
+    "description": "Response object for authentication failures",
+    "required": [
+     "message"
+    ],
+    "properties": {
+     "message": {
+      "description": "Error message",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "BadRequestResponse": {
+    "description": "Response object for invalid requests",
+    "required": [
+     "message"
+    ],
+    "properties": {
+     "message": {
+      "description": "Error message",
+      "type": "string"
+     },
+     "messageDetail": {
+      "description": "Error message detail",
+      "type": "string"
+     },
+     "errorCode": {
+      "description": "Error message code",
+      "type": "string"
+     },
+     "modelState": {
+      "description": "An object describing validation errors",
+      "type": "object"
+     }
+    },
+    "type": "object"
+   },
+   "InternalServerErrorResponse": {
+    "description": "Response object for internal server errors",
+    "required": [
+     "message",
+     "exceptionMessage",
+     "exceptionType",
+     "stackTrace"
+    ],
+    "properties": {
+     "message": {
+      "description": "Error message",
+      "type": "string"
+     },
+     "exceptionMessage": {
+      "description": "Error message from exception",
+      "type": "string"
+     },
+     "exceptionType": {
+      "description": "Exception type",
+      "type": "string"
+     },
+     "stackTrace": {
+      "description": "Exception stack trace",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "Severity": {
+    "description": "Error severity level",
+    "properties": {},
+    "type": "string",
+    "enum": [
+     "None",
+     "Retry",
+     "Warn",
+     "Critical",
+     "Fatal"
+    ]
+   },
+   "Sort": {
+    "description": "Sort options. Multiple sort options can be provided in the query string.",
+    "required": [
+     "name",
+     "direction"
+    ],
+    "properties": {
+     "direction": {
+      "$ref": "#/components/schemas/SortDirection"
+     },
+     "name": {
+      "description": "Sort field name",
+      "type": "string"
+     },
+     "priority": {
+      "description": "Priority index. Sorts with lower values are executed earlier",
+      "type": "integer",
+      "format": "int32"
+     }
+    },
+    "type": "object"
+   },
+   "SortDirection": {
+    "description": "Sort direction",
+    "properties": {},
+    "type": "string",
+    "enum": [
+     "None",
+     "Asc",
+     "Desc"
+    ]
+   },
+   "MultifactorAuthenticationProviderTypes": {
+    "description": "Domain multifactor authentication providers.",
+    "properties": {},
+    "type": "string",
+    "enum": [
+     "None",
+     "Radius",
+     "TOTPAuthenticator",
+     "Duo",
+     "Fido2",
+     "Email"
+    ]
+   },
+   "PagingOfFolderLookup": {
+    "description": "Specify paging and sorting options for querying records and returning results",
+    "properties": {
+     "batchCount": {
+      "description": "Number of result batches available with current query options",
+      "type": "integer",
+      "format": "int32"
+     },
+     "currentPage": {
+      "description": "Index of current result page",
+      "type": "integer",
+      "format": "int32"
+     },
+     "hasNext": {
+      "description": "Whether there are any results in additional pages",
+      "type": "boolean"
+     },
+     "hasPrev": {
+      "description": "Whether there are any results in previous pages",
+      "type": "boolean"
+     },
+     "nextSkip": {
+      "description": "Correct value of 'skip' for the next page of results",
+      "type": "integer",
+      "format": "int32"
+     },
+     "pageCount": {
+      "description": "Number of result pages available with current query options",
+      "type": "integer",
+      "format": "int32"
+     },
+     "prevSkip": {
+      "description": "Correct value of 'skip' for the previous page of results",
+      "type": "integer",
+      "format": "int32"
+     },
+     "records": {
+      "description": "Query results",
+      "items": {
+       "$ref": "#/components/schemas/FolderLookup"
+      },
+      "type": "array"
+     },
+     "severity": {
+      "$ref": "#/components/schemas/Severity"
+     },
+     "skip": {
+      "description": "Number of records to skip before taking results",
+      "type": "integer",
+      "format": "int32"
+     },
+     "sortBy": {
+      "description": "List of sort properties",
+      "items": {
+       "$ref": "#/components/schemas/Sort"
+      },
+      "type": "array"
+     },
+     "success": {
+      "description": "Whether the query executed successfully",
+      "type": "boolean"
+     },
+     "take": {
+      "description": "Maximum number of records to include in results",
+      "type": "integer",
+      "format": "int32"
+     },
+     "total": {
+      "description": "Total number of results available",
+      "type": "integer",
+      "format": "int32"
+     }
+    },
+    "type": "object"
+   },
+   "FolderLookup": {
+    "description": "Simple folder representation",
+    "properties": {
+     "id": {
+      "description": "Folder ID",
+      "type": "integer",
+      "format": "int32"
+     },
+     "value": {
+      "description": "Folder name",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "PagingOfSecretLookup": {
+    "description": "Specify paging and sorting options for querying records and returning results",
+    "properties": {
+     "batchCount": {
+      "description": "Number of result batches available with current query options",
+      "type": "integer",
+      "format": "int32"
+     },
+     "currentPage": {
+      "description": "Index of current result page",
+      "type": "integer",
+      "format": "int32"
+     },
+     "hasNext": {
+      "description": "Whether there are any results in additional pages",
+      "type": "boolean"
+     },
+     "hasPrev": {
+      "description": "Whether there are any results in previous pages",
+      "type": "boolean"
+     },
+     "nextSkip": {
+      "description": "Correct value of 'skip' for the next page of results",
+      "type": "integer",
+      "format": "int32"
+     },
+     "pageCount": {
+      "description": "Number of result pages available with current query options",
+      "type": "integer",
+      "format": "int32"
+     },
+     "prevSkip": {
+      "description": "Correct value of 'skip' for the previous page of results",
+      "type": "integer",
+      "format": "int32"
+     },
+     "records": {
+      "description": "Query results",
+      "items": {
+       "$ref": "#/components/schemas/SecretLookup"
+      },
+      "type": "array"
+     },
+     "severity": {
+      "$ref": "#/components/schemas/Severity"
+     },
+     "skip": {
+      "description": "Number of records to skip before taking results",
+      "type": "integer",
+      "format": "int32"
+     },
+     "sortBy": {
+      "description": "List of sort properties",
+      "items": {
+       "$ref": "#/components/schemas/Sort"
+      },
+      "type": "array"
+     },
+     "success": {
+      "description": "Whether the query executed successfully",
+      "type": "boolean"
+     },
+     "take": {
+      "description": "Maximum number of records to include in results",
+      "type": "integer",
+      "format": "int32"
+     },
+     "total": {
+      "description": "Total number of results available",
+      "type": "integer",
+      "format": "int32"
+     }
+    },
+    "type": "object"
+   },
+   "SecretLookup": {
+    "description": "Simple secret representation",
+    "properties": {
+     "id": {
+      "description": "Secret ID",
+      "type": "integer",
+      "format": "int32"
+     },
+     "value": {
+      "description": "Secret name",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   },
+   "ExternalUserSourceTypes": {
+    "description": "External user sources.",
+    "properties": {},
+    "type": "string",
+    "enum": [
+     "None",
+     "ThycoticOne",
+     "Azure",
+     "Platform"
+    ]
+   },
+   "PlatformIntegrationType": {
+    "description": "Type of Platform integration",
+    "properties": {},
+    "type": "string",
+    "enum": [
+     "None",
+     "Native",
+     "Hybrid"
+    ]
+   },
+   "PagingOfUserSummary": {
+    "description": "Specify paging and sorting options for querying records and returning results",
+    "properties": {
+     "batchCount": {
+      "description": "Number of result batches available with current query options",
+      "type": "integer",
+      "format": "int32"
+     },
+     "currentPage": {
+      "description": "Index of current result page",
+      "type": "integer",
+      "format": "int32"
+     },
+     "hasNext": {
+      "description": "Whether there are any results in additional pages",
+      "type": "boolean"
+     },
+     "hasPrev": {
+      "description": "Whether there are any results in previous pages",
+      "type": "boolean"
+     },
+     "nextSkip": {
+      "description": "Correct value of 'skip' for the next page of results",
+      "type": "integer",
+      "format": "int32"
+     },
+     "pageCount": {
+      "description": "Number of result pages available with current query options",
+      "type": "integer",
+      "format": "int32"
+     },
+     "prevSkip": {
+      "description": "Correct value of 'skip' for the previous page of results",
+      "type": "integer",
+      "format": "int32"
+     },
+     "records": {
+      "description": "Query results",
+      "items": {
+       "$ref": "#/components/schemas/UserSummary"
+      },
+      "type": "array"
+     },
+     "severity": {
+      "$ref": "#/components/schemas/Severity"
+     },
+     "skip": {
+      "description": "Number of records to skip before taking results",
+      "type": "integer",
+      "format": "int32"
+     },
+     "sortBy": {
+      "description": "List of sort properties",
+      "items": {
+       "$ref": "#/components/schemas/Sort"
+      },
+      "type": "array"
+     },
+     "success": {
+      "description": "Whether the query executed successfully",
+      "type": "boolean"
+     },
+     "take": {
+      "description": "Maximum number of records to include in results",
+      "type": "integer",
+      "format": "int32"
+     },
+     "total": {
+      "description": "Total number of results available",
+      "type": "integer",
+      "format": "int32"
+     }
+    },
+    "type": "object"
+   },
+   "UserSummary": {
+    "description": "User summary",
+    "properties": {
+     "created": {
+      "description": "User creation time",
+      "type": "string",
+      "format": "date-time"
+     },
+     "displayName": {
+      "description": "Display name",
+      "type": "string"
+     },
+     "domainId": {
+      "description": "Active Directory domain ID",
+      "type": "integer",
+      "format": "int32"
+     },
+     "domainName": {
+      "description": "Active Directory Domain Name",
+      "type": "string"
+     },
+     "emailAddress": {
+      "description": "Email address",
+      "type": "string"
+     },
+     "enabled": {
+      "description": "Whether the user account is enabled",
+      "type": "boolean"
+     },
+     "externalUserSource": {
+      "$ref": "#/components/schemas/ExternalUserSourceTypes"
+     },
+     "id": {
+      "description": "User ID",
+      "type": "integer",
+      "format": "int32"
+     },
+     "isApplicationAccount": {
+      "description": "IsApplicationAccount",
+      "type": "boolean"
+     },
+     "isLockedOut": {
+      "description": "Whether the user is locked out",
+      "type": "boolean"
+     },
+     "lastLogin": {
+      "description": "Time of last login",
+      "type": "string",
+      "format": "date-time"
+     },
+     "loginFailures": {
+      "description": "Number of login failures",
+      "type": "integer",
+      "format": "int32"
+     },
+     "platformIntegrationType": {
+      "$ref": "#/components/schemas/PlatformIntegrationType"
+     },
+     "twoFactorMethod": {
+      "$ref": "#/components/schemas/MultifactorAuthenticationProviderTypes"
+     },
+     "userName": {
+      "description": "User name",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   }
+  }
+ }
+}

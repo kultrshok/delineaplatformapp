@@ -1,0 +1,12 @@
+{
+	"name": "delinea-console-ui-build",
+	"private": true,
+	"description": "Bundles foundry-js into one local file for the UI page, so the page loads nothing from other servers.",
+	"scripts": {
+		"bundle": "esbuild entry.js --bundle --format=esm --target=es2020 --minify --legal-comments=eof --outfile=../app/ui/pages/delinea-console/src/vendor/foundry-js.js"
+	},
+	"devDependencies": {
+		"@crowdstrike/foundry-js": "0.22.0",
+		"esbuild": "0.28.2"
+	}
+}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Delinea Secret Server</title>
+		<link rel="stylesheet" href="./styles.css">
+	</head>
+	<body>
+		<main>
+			<h1>Delinea Secret Server</h1>
+			<p class="hint">Signs in through the Delinea Platform with the app's settings. Shows IDs and names only, never secret values.</p>
+
+			<section>
+				<h2>Connection</h2>
+				<button id="check" type="button">Test connection</button>
+			</section>
+
+			<section>
+				<h2>Look up</h2>
+				<form id="lookup-form">
+					<label for="kind">What</label>
+					<select id="kind">
+						<option value="secrets">Secrets</option>
+						<option value="folders">Folders</option>
+					</select>
+					<label for="search">Name contains</label>
+					<input id="search" type="search" maxlength="100" autocomplete="off">
+					<button type="submit">Look up</button>
+				</form>
+			</section>
+
+			<p id="status" class="status" role="status" aria-live="polite">Connecting...</p>
+
+			<div id="results" class="table-wrap" hidden>
+				<table>
+					<thead><tr><th scope="col">ID</th><th scope="col">Name</th></tr></thead>
+					<tbody id="results-body"></tbody>
+				</table>
+			</div>
+		</main>
+		<script type="module" src="./app.js"></script>
+	</body>
+</html>
