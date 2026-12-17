@@ -2,6 +2,10 @@
 
 Version 0.1.0 · built and tested offline against simulators · not yet tried on a real tenant
 
+> **Use at your own risk.** So far this app has only run against simulators. It has not been tested on a real Delinea Platform, Secret Server vault or Falcon tenant. Test it in a non-production tenant first.
+>
+> This is an independent project. It is not made, endorsed or supported by Delinea or CrowdStrike. Delinea, Secret Server, CrowdStrike, Falcon, Falcon Foundry and Falcon Fusion are trademarks of their owners and are used here only to say what the app works with.
+
 A Falcon Foundry app that gives Falcon Fusion SOAR 25 Secret Server actions, signed in through the **Delinea Platform** with OAuth2 client credentials (scope `xpmheadless`). It replaces an older Secret Server app that signed in to Secret Server directly with a username and password, which the Platform does not support.
 
 ## What's in it
@@ -64,3 +68,7 @@ Every tool logs errors with their traceback to `%APPDATA%\DelineaPlatformApp\log
 
 - `spec/vendor/secret-server-openapi.json`: Delinea's Secret Server OpenAPI spec, MIT license (`spec/vendor/LICENSE-secret-server-spec.txt`). Source and hash in `spec/vendor/SOURCE.md`.
 - `app/ui/pages/delinea-console/src/vendor/foundry-js.js`: CrowdStrike foundry-js 0.22.0 (MIT) and its dependencies, bundled into one file by `ui-build/` so the page loads nothing from other servers.
+
+## License
+
+MIT, see `LICENSE`. Third-party parts and their notices are listed in `THIRD-PARTY-NOTICES.md`.
