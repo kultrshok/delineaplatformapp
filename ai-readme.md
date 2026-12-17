@@ -5,7 +5,7 @@ The handbook for an AI session changing this project without the conversation it
 ## 1. Rules that apply here
 
 - **Simulated development only.** The AI session never reaches real tenants. Everything is built and tested against the simulators in `mock/`. The owner tests on real systems at work, after the security gates, using REAL-TEST.md. Every change keeps the tests offline and adds or updates REAL-TEST.md steps when it changes what must be checked for real.
-- **Anonymous.** No employer, tenant, CID, customer or person names, no real host names, anywhere in the repo. Sample data uses `example.com` / `example.org` and generic hosts (web01, db02). The one exception is the vendor license file, kept because MIT requires it.
+- **Anonymous.** No employer, tenant, CID, customer or person names, no real host names, anywhere in the repo. Sample data uses `example.com` / `example.org` and generic hosts (web01, db02). The exceptions are the vendor license file and `THIRD-PARTY-NOTICES.md`, kept because MIT requires the notices.
 - **No secrets in the repo.** Credentials live only in the Falcon install form. `phase0_check.py` reads `.env` (git-ignored) and never writes a secret, token or host name to its report.
 - **Offline at runtime.** The UI page loads nothing from other servers (foundry-js is bundled locally). Only `phase0_check.py` uses the network, only when the owner runs it, and only to the hosts in `.env`.
 - **Every error is trapped and logged** with `tools/crash_log.py` (`crash_log.install`, `record`, `run`). The UI page catches every failure, shows plain words and logs to the console. Never `except: pass` on a real failure.
