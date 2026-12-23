@@ -1,20 +1,29 @@
 # Real-system test checklist
 
-Run at work, after the code has cleared the security gates. Everything here was built and tested only against simulators. Tick each box and note the result in `logs\` or in the build plan.
+Run after the code has passed security review. All components have been tested only against simulators. Tick each box and record the result in `logs\`.
 
-You need: a Delinea Platform test tenant with a service user (client ID and secret), a Secret Server vault connected to it, a Falcon test CID with Falcon Developer and Workflow Author roles, and the Foundry CLI 2.1.3 or later.
+## Contents
+
+1. [Delinea side](#1-delinea-side-about-5-minutes)
+2. [Foundry spike](#2-foundry-spike-about-30-minutes)
+3. [Full app](#3-full-app-about-1-hour)
+4. [Results](#4-results)
+
+## Prerequisites
+
+ a Delinea Platform test tenant with a service user (client ID and secret), a Secret Server vault connected to it, a Falcon test CID with Falcon Developer and Workflow Author roles, and the Foundry CLI 2.1.3 or later.
 
 ## 1. Delinea side (about 5 minutes)
 
 - [ ] Copy `.env.example` to `.env` and fill it in. Never commit `.env`.
-- [ ] Double-click **Phase0 Check.cmd** (add `--no-proxy` only if the proxy gets in the way).
+- [ ] Double-click **Phase0 Check.cmd** (add `--no-proxy` only if the proxy blocks the connection).
 - [ ] "Token: scope and credentials in form body" is PASS. If FAIL: wrong host, client ID or secret, or the service user is disabled.
 - [ ] Note the three INFO rows: no scope, HTTP Basic, scope in URL query. They say which spike spec can work.
 - [ ] "Vault broker" is PASS and each "Vault:" row is PASS. A PERM row means the service user needs that Secret Server permission.
 
 ## 2. Foundry spike (about 30 minutes)
 
-A throwaway app with three read-only operations, to learn how Foundry handles the Platform token.
+A temporary app with three read-only operations that shows how Foundry handles the Platform token.
 
 - [ ] `foundry profile list` shows the test CID.
 - [ ] In an empty folder: `foundry apps create --name "Delinea Spike" --description "Phase 0 token test" --no-prompt --no-git`, then `cd "Delinea Spike"`.
@@ -28,9 +37,9 @@ A throwaway app with three read-only operations, to learn how Foundry handles th
 - [ ] Wait more than an hour and run the workflow again: it must still work (token refresh).
 - [ ] Uninstall and delete the spike app.
 
-Write the outcome into `FoundryNotes\delinea-platform-build-plan.md`, section 5.
+Record the outcome and the working spec variant.
 
-## 3. The real app (about 1 hour)
+## 3. Full app (about 1 hour)
 
 Only after the spike works with `spike-main.json`. If another variant won, change `tools\build_spec.py` to build that one, rebuild, and run the tests first.
 
@@ -42,6 +51,9 @@ Only after the spike works with `spike-main.json`. If another variant won, chang
 - [ ] Try one action from each group in a scratch workflow: list advanced settings, list users, look up application accounts, list app clients, directory sync status. Note any 403 (permission) or 404 (endpoint not on this vault).
 - [ ] Do **not** run the delete, revoke or sync actions against anything that matters.
 
-## 4. Report back
+## 4. Results
 
-Paste the Phase 0 report and a list of what failed into a new session. No host names, tenant names or secrets.
+Record the Phase 0 report and the list of failures.
+
+> [!NOTE]
+> Remove host names, tenant names and secrets before sharing results.
